@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="lbhGB8N8VFCBXTAZaaHqkz">
+<head data-page-node-id="NgnsTana97tSse7RR2JTyK">
+<meta charset="UTF-8" data-page-node-id="4pepU1CJX0aCpshGDM4wLK">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="ZFQ4QkZorIqRx4xcgQ34HR">
+<title>KeepLearningEnglish</title>
+<style>
+  :root {
+    --cell-size: 14px;
+    --gap: 3px;
+    --cell-radius: 3px;
+    --bg: #f6f8fa;
+    --card-bg: #ffffff;
+    --text: #24292e;
+    --text-secondary: #656d76;
+    --border: #d0d7de;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06);
+    --save-bg: #2da44e;
+    --save-hover: #2c974b;
+
+    --level-0: #ebedf0;
+    --level-0-hover: #d3d6da;
+    --level-1: #9be9a8;
+    --level-2: #40c463;
+    --level-3: #30a14e;
+    --level-4: #216e39;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+                 "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f0 50%, #f0f2f5 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 24px; }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: var(--text);
+  }
+  .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 16px; }
+  .toolbar-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .total-days { font-size: 14px; font-weight: 500; }
+  .total-days span {
+    font-weight: 700;
+    font-size: 16px;
+    background: linear-gradient(135deg, #2da44e, #0969da);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .unsaved-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #d29922; display: none; flex-shrink: 0;
+  }
+  .unsaved-dot.visible { display: inline-block; }
+
+  .btn-save {
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #fff;
+    background: var(--save-bg);
+    border: 1px solid rgba(27,31,36,0.15);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+  }
+  .btn-save:hover { background: var(--save-hover); }
+  .btn-save:active { background: #268b42; }
+  .btn-save:disabled { opacity: 0.6; cursor: default; }
+  .btn-save.saved { background: #8250df; pointer-events: none; }
+  .btn-open { background: #f6f8fa; color: var(--text); border: 1px solid var(--border); }
+  .btn-open:hover { background: #e8eaed; }
+  .toolbar-buttons { display: flex; gap: 8px; align-items: center; }
+  .conn-state { font-size: 12px; color: var(--text-secondary); }
+
+  /* Token panel */
+  .token-panel {
+    display: none;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+  }
+  .token-panel.show { display: block; }
+  .token-panel p { color: var(--text-secondary); margin-bottom: 10px; line-height: 1.7; }
+  .token-panel code {
+    background: #f6f8fa; padding: 1px 5px; border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .token-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .token-input {
+    flex: 1 1 260px; min-width: 0;
+    padding: 6px 10px; font-size: 13px;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .btn-mini {
+    padding: 6px 14px; font-size: 13px; border-radius: 6px;
+    cursor: pointer; border: 1px solid var(--border); background: #f6f8fa;
+  }
+  .btn-mini:hover { background: #e8eaed; }
+  .btn-mini.primary { background: var(--save-bg); color: #fff; border-color: rgba(27,31,36,0.15); }
+  .btn-mini.primary:hover { background: var(--save-hover); }
+
+  /* Year Selector */
+  .year-select-wrapper { position: relative; }
+  .year-select-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px; font-size: 13px; font-weight: 500;
+    color: var(--text); background: #f6f8fa;
+    border: 1px solid var(--border); border-radius: 6px;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .year-select-btn:hover { background: #e8eaed; }
+  .year-select-btn .arrow { font-size: 10px; transition: transform 0.2s; }
+  .year-select-btn.open .arrow { transform: rotate(180deg); }
+  .year-dropdown {
+    position: absolute; top: 100%; right: 0; margin-top: 4px;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    list-style: none; z-index: 10; min-width: 100%;
+    display: none; overflow: hidden;
+  }
+  .year-dropdown.show { display: block; }
+  .year-dropdown li { padding: 8px 16px; font-size: 13px; cursor: pointer; transition: background 0.1s; }
+  .year-dropdown li:hover { background: #f0f2f5; }
+  .year-dropdown li.active { background: #ddf4ff; font-weight: 600; color: #0969da; }
+
+  /* Section Card */
+  .section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 20px 18px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .graph-wrapper { display: flex; min-width: fit-content; }
+  .graph-left {
+    display: grid; grid-template-rows: repeat(7, var(--cell-size));
+    gap: var(--gap); margin-right: 6px; padding-top: 22px;
+  }
+  .graph-left span {
+    font-size: 11px; color: var(--text-secondary);
+    line-height: var(--cell-size); text-align: right; width: 28px;
+  }
+  .graph-main { display: flex; flex-direction: column; min-width: fit-content; }
+  .month-labels { display: flex; margin-bottom: 2px; position: relative; height: 20px; }
+  .month-label { font-size: 11px; color: var(--text-secondary); position: absolute; top: 0; white-space: nowrap; }
+
+  .grid {
+    display: grid;
+    grid-template-rows: repeat(7, var(--cell-size));
+    grid-auto-flow: column;
+    grid-auto-columns: var(--cell-size);
+    gap: var(--gap);
+  }
+  .cell {
+    width: var(--cell-size); height: var(--cell-size);
+    border-radius: var(--cell-radius); background: var(--level-0);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+    position: relative; flex-shrink: 0;
+  }
+  .cell:hover {
+    transform: scale(1.3); z-index: 1;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    outline: 1px solid rgba(0,0,0,0.3); outline-offset: -1px;
+  }
+  .cell.level-1 { background: var(--level-1); }
+  .cell.level-2 { background: var(--level-2); }
+  .cell.level-3 { background: var(--level-3); }
+  .cell.level-4 { background: var(--level-4); }
+  .cell.level-1:hover, .cell.level-2:hover,
+  .cell.level-3:hover, .cell.level-4:hover { filter: brightness(1.12) saturate(1.15); }
+  .cell.today { outline: 2px solid #0969da; outline-offset: -1px; }
+
+  .legend-area {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 10px; margin-top: 14px; font-size: 12px; color: var(--text-secondary);
+    flex-wrap: wrap;
+  }
+  .legend-dots { display: flex; gap: 3px; align-items: center; }
+  .legend-dot { width: var(--cell-size); height: var(--cell-size); border-radius: 2px; }
+  .legend-dot.l0 { background: var(--level-0); }
+  .legend-dot.l1 { background: var(--level-1); }
+  .legend-dot.l2 { background: var(--level-2); }
+  .legend-dot.l3 { background: var(--level-3); }
+  .legend-dot.l4 { background: var(--level-4); }
+
+  .toast {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%) translateY(-120px);
+    background: #24292e; color: #fff; padding: 10px 24px;
+    border-radius: 20px; font-size: 14px; font-weight: 500;
+    pointer-events: none; transition: transform 0.3s ease; z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .footer-note { text-align: center; font-size: 12px; color: var(--text-secondary); margin-top: 20px; }
+
+  .cell-tooltip {
+    position: fixed; pointer-events: none; background: #24292e; color: #fff;
+    padding: 4px 10px; border-radius: 4px; font-size: 12px;
+    white-space: nowrap; z-index: 50; opacity: 0; transition: opacity 0.1s;
+  }
+  .cell-tooltip.show { opacity: 1; }
+
+  @media (max-width: 768px) {
+    :root { --cell-size: 11px; --gap: 2px; }
+    .section { padding: 12px 8px 10px; }
+    .toolbar { flex-direction: column; gap: 10px; align-items: stretch; }
+    .toolbar-right { align-items: stretch; }
+  }
+</style>
+</head>
+<body data-page-node-id="D9Nm9gbAGTNosrsLNIRWSW">
+
+<div class="container" data-page-node-id="Md8GmsCGJv3KOHorbzcQKa">
+  <div class="header" data-page-node-id="bGVcWzLlWDyv2RlslePz3D">
+    <h1 data-page-node-id="oblKMug3CItCRa3TXZ3qZH">KeepLearningEnglish</h1>
+    <p class="subtitle" data-page-node-id="Q796j4tuVgwZvNOfG3FxFZ">点击格子切换学习时长等级，完成后点击保存</p>
+  </div>
+
+  <div class="toolbar" data-page-node-id="MkxjlKxEbEisQ1388mrBEe">
+    <div class="toolbar-left" data-page-node-id="LPnRyUPs6REAGi3xOGD7UW">
+      <div class="total-days" data-page-node-id="P3JG6kklkMEBdrR4hjBDal">已学习 <span class="total-days-count" data-page-node-id="5rIdvu2EgVj1YShIrKjsEv">0</span> 天</div>
+      <span class="unsaved-dot" id="unsavedDot" title="有未保存的更改" data-page-node-id="gS8C8ulcyy0FUiyiCu1iYJ"></span>
+    </div>
+    <div class="toolbar-right" data-page-node-id="i9vp2lsV42G5E4oVTbfqqB">
+      <div class="toolbar-buttons" data-page-node-id="K0yDX62dXRImW2oVw55o7i">
+        <span class="conn-state" id="connState" data-page-node-id="oPKL127X0K1FS5AOcsc0aF">只读</span>
+        <button class="btn-save btn-open" id="btnConnect" onclick="toggleTokenPanel()" data-page-node-id="mTGl6DUkAa53xe0SmJNJ5P">连接 GitHub</button>
+        <button class="btn-save" id="btnSave" onclick="save()" data-page-node-id="WagIJ7fo33eiwCVDgNfmAI">保存记录</button>
+      </div>
+      <div class="year-select-wrapper" id="yearSelectWrapper" data-page-node-id="Td0HZIRApZfE6XrwXBQT7h">
+        <button class="year-select-btn" id="yearSelectBtn" onclick="toggleYearDropdown()" data-page-node-id="4twxnyweY6VQP6CwXF4scL">
+          <span id="yearDisplay" data-page-node-id="faVxkF4mwmsBjLetPYL6Ow">2026</span>
+          <span class="arrow" data-page-node-id="fGqsC2Gz6sKbexV5TJPQHB">▾</span>
+        </button>
+        <ul class="year-dropdown" id="yearDropdown" data-page-node-id="UJTTwjAF5YB52aQzOGwg8D"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="token-panel" id="tokenPanel" data-page-node-id="e79PsFwJl8Vdhbw7uXTMXl">
+    <p data-page-node-id="FGYo3KhG7qVT7CiDH6v2e4">粘贴一个 <b data-page-node-id="ZkZmPveK4KMvWmEalQQKws">只对本仓库生效</b> 的 fine-grained token（仓库权限：Contents 读写）。
+       它只保存在你当前浏览器的 localStorage 里，<b data-page-node-id="Ig4MFhXF3EocQW8Rj5o73h">不会写进网页代码或仓库</b>。<br data-page-node-id="bXMbov6yobAQZE3zTx7KQp">
+       目标仓库：<code id="repoInfo" data-page-node-id="dcQH1fRWndFCnwIFcJgm13">-</code></p>
+    <div class="token-row" data-page-node-id="eJFz3tYiX7ZRVpuQ44sDvM">
+      <input class="token-input" id="tokenInput" type="password" placeholder="github_pat_..." autocomplete="off" data-page-node-id="dDVDR01Rzcp37Mq88JFFOg">
+      <button class="btn-mini primary" onclick="connectToken()" data-page-node-id="0gfjUMS3OKk42jetCJD969">保存 Token</button>
+      <button class="btn-mini" onclick="clearToken()" data-page-node-id="EwLBo9NCUfdtVam1Cufr1S">清除</button>
+    </div>
+  </div>
+
+  <div class="section" id="graphSection" data-page-node-id="FzALPBrmHoDemHQ4Od4BhQ"></div>
+
+  <div class="legend-area" data-page-node-id="JWkhbdkCV9AVQoI7wJZbRa">
+    <span data-page-node-id="7vnCSIGfsh5IM4gbJY1s3C">学习时长：</span>
+    <span data-page-node-id="WJjqW8RcyKUoiqwMeFygVm">0</span>
+    <div class="legend-dots" data-page-node-id="HsYzKKWzH0gMtY1Xd0hT6n">
+      <div class="legend-dot l0" data-page-node-id="SyFbwEIFD3zw2cUdwLIUyI"></div>
+      <div class="legend-dot l1" data-page-node-id="mBpsd4TnsrqZXh36UiGAml"></div>
+      <div class="legend-dot l2" data-page-node-id="7kO6FrNhZaKfC089JEWKDV"></div>
+      <div class="legend-dot l3" data-page-node-id="8C37T8dBTunHEx6zMxS8ci"></div>
+      <div class="legend-dot l4" data-page-node-id="lXKND8WoeuEDxNIkMwoUxg"></div>
+    </div>
+    <span data-page-node-id="FCGO8EKImFfSEp0GfS9hcA">4级</span>
+    <span style="margin-left: 6px;" data-page-node-id="XwFq0biEs0PFusE4kD5yUI">| Lv1:0-40分钟 Lv2:40-80分钟 Lv3:80-120分钟 Lv4:120分钟以上</span>
+  </div>
+
+  <p class="footer-note" id="statusNote" data-page-node-id="0i9u7CbkRedR16uUuOar92">正在初始化…</p>
+</div>
+
+<div class="toast" id="toast" data-page-node-id="FDVWZy0zGgm46FrFgsbUhP"></div>
+<div class="cell-tooltip" id="tooltip" data-page-node-id="vPBPLwbAMVhtM1xEWBj97B"></div>
+
+<script>
+// 本地预览（localhost）时无法自动识别仓库，可手动填 owner / repo；GitHub Pages 上留空即可自动识别。
+const CONFIG = {
+  owner: '',
+  repo: '',
+  path: 'vocab-contribution-data.json',
+  branch: 'main',
+};
+const TOKEN_KEY = 'kle-gh-token';
+const CACHE_KEY = 'kle-data-cache';
+
+const LEVELS = {
+  0: { cls: '',        label: '', time: '' },
+  1: { cls: 'level-1', label: 'Lv1', time: '0-40分钟' },
+  2: { cls: 'level-2', label: 'Lv2', time: '40-80分钟' },
+  3: { cls: 'level-3', label: 'Lv3', time: '80-120分钟' },
+  4: { cls: 'level-4', label: 'Lv4', time: '120分钟以上' },
+};
+
+let currentYear = new Date().getFullYear();
+let allYears = {};   // { '2026': { 'YYYY-MM-DD': 0-4 }, ... }
+let state = {};
+let savedState = {};
+let unsaved = false;
+let currentSha = null;
+
+const MONTH_NAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const DAY_NAMES = ['一','','三','','五','','日'];
+
+// ---- GitHub repo as storage ----
+
+function detectRepo() {
+  if (CONFIG.owner && CONFIG.repo) return { owner: CONFIG.owner, repo: CONFIG.repo };
+  const host = location.hostname;
+  if (host.endsWith('.github.io')) {
+    const owner = host.slice(0, -'.github.io'.length);
+    const first = location.pathname.split('/').filter(Boolean)[0];
+    return { owner, repo: first || (owner + '.github.io') };
+  }
+  return null;
+}
+function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+function apiUrl() {
+  const r = detectRepo();
+  return r ? `https://api.github.com/repos/${r.owner}/${r.repo}/contents/${CONFIG.path}` : null;
+}
+function apiHeaders() {
+  return {
+    'Accept': 'application/vnd.github+json',
+    'Authorization': 'Bearer ' + getToken(),
+    'X-GitHub-Api-Version': '2022-11-28',
+    'Content-Type': 'application/json',
+  };
+}
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function base64ToUtf8(b64) {
+  const bin = atob((b64 || '').replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function normalize(data) {
+  return (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+}
+function setStatus(msg) {
+  const el = document.getElementById('statusNote');
+  if (el) el.textContent = msg;
+}
+
+// 读取优先级：GitHub API（需 token，最新）→ raw.githubusercontent → 同目录 JSON → 本地缓存
+async function fetchFromApi() {
+  const url = apiUrl();
+  if (!url || !getToken()) return false;
+  const res = await fetch(url + '?ref=' + encodeURIComponent(CONFIG.branch), {
+    headers: apiHeaders(), cache: 'no-store',
+  });
+  if (res.status === 404) { currentSha = null; return false; }
+  if (!res.ok) throw new Error('GitHub API ' + res.status + ' ' + (await res.text()).slice(0, 120));
+  const j = await res.json();
+  allYears = normalize(JSON.parse(base64ToUtf8(j.content)));
+  currentSha = j.sha;
+  return true;
+}
+async function fetchFromRaw() {
+  const r = detectRepo();
+  if (!r) return false;
+  const url = `https://raw.githubusercontent.com/${r.owner}/${r.repo}/${CONFIG.branch}/${CONFIG.path}?t=${Date.now()}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) return false;
+  allYears = normalize(JSON.parse(await res.text()));
+  return true;
+}
+async function fetchLocal() {
+  const res = await fetch('./' + CONFIG.path + '?t=' + Date.now(), { cache: 'no-store' });
+  if (!res.ok) return false;
+  allYears = normalize(JSON.parse(await res.text()));
+  return true;
+}
+function loadCache() {
+  try { allYears = normalize(JSON.parse(localStorage.getItem(CACHE_KEY))); }
+  catch (e) { allYears = {}; }
+}
+function saveCache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(allYears)); } catch (e) {}
+}
+
+async function putToApi(data, retried) {
+  const url = apiUrl();
+  if (!url) throw new Error('未识别仓库信息，请在页面顶部 CONFIG 中填写 owner / repo');
+  if (!getToken()) throw new Error('请先点击「连接 GitHub」输入 Token');
+  const headers = apiHeaders();
+
+  if (!currentSha) {
+    const g = await fetch(url + '?ref=' + encodeURIComponent(CONFIG.branch), { headers, cache: 'no-store' });
+    if (g.ok) currentSha = (await g.json()).sha;
+    else if (g.status === 404) currentSha = null;
+    else throw new Error('读取文件 sha 失败：' + g.status);
+  }
+  const body = {
+    message: 'chore: update learning data ' + new Date().toISOString().slice(0, 19).replace('T', ' '),
+    content: utf8ToBase64(JSON.stringify(data, null, 2)),
+    branch: CONFIG.branch,
+  };
+  if (currentSha) body.sha = currentSha;
+  const res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+  if (!res.ok) {
+    if (res.status === 409 && !retried) { currentSha = null; return putToApi(data, true); }
+    throw new Error('写入失败 ' + res.status + ' ' + (await res.text()).slice(0, 160));
+  }
+  const j = await res.json();
+  currentSha = (j.content && j.content.sha) ? j.content.sha : null;
+  return true;
+}
+
+async function save() {
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true;
+  btn.textContent = '保存中…';
+  try {
+    await putToApi(allYears);
+    saveCache();
+    savedState = { ...state };
+    unsaved = false;
+    updateUnsavedIndicator();
+    const r = detectRepo();
+    setStatus('已同步到 GitHub 仓库' + (r ? '：' + r.owner + '/' + r.repo : ''));
+    showToast('已保存');
+    btn.classList.add('saved');
+    btn.textContent = '已保存';
+    setTimeout(() => {
+      btn.classList.remove('saved');
+      btn.textContent = '保存记录';
+    }, 1200);
+  } catch (e) {
+    showToast('保存失败：' + e.message);
+    setStatus('保存失败：' + e.message);
+    btn.textContent = '保存记录';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---- Token panel ----
+
+function toggleTokenPanel() {
+  const p = document.getElementById('tokenPanel');
+  p.classList.toggle('show');
+  const r = detectRepo();
+  document.getElementById('repoInfo').textContent = r
+    ? `${r.owner}/${r.repo} (${CONFIG.branch})`
+    : '未识别（本地预览可在 CONFIG 手填）';
+  document.getElementById('tokenInput').value = getToken();
+}
+async function connectToken() {
+  const v = document.getElementById('tokenInput').value.trim();
+  if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY);
+  currentSha = null;
+  document.getElementById('tokenPanel').classList.remove('show');
+  updateConnState();
+  if (v) {
+    try {
+      const ok = await fetchFromApi();
+      setStatus(ok ? '已连接 GitHub，数据已同步' : '已连接，仓库中暂无数据文件（保存时会自动创建）');
+      saveCache();
+      showToast('已连接');
+    } catch (e) {
+      setStatus('连接失败：' + e.message);
+      showToast('连接失败');
+    }
+  } else {
+    setStatus('当前为只读模式');
+  }
+  loadState(currentYear);
+  render();
+}
+function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+  document.getElementById('tokenInput').value = '';
+  updateConnState();
+  setStatus('已清除 Token，当前为只读模式');
+}
+function updateConnState() {
+  document.getElementById('connState').textContent = getToken() ? '已连接' : '只读';
+}
+
+// ---- State helpers ----
+
+function loadState(year) {
+  if (!allYears[year]) allYears[year] = {};
+  state = allYears[year];
+  savedState = { ...state };
+}
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+function getLevel(date) { return state[dateKey(date)] || 0; }
+function setLevel(date, level) {
+  const key = dateKey(date);
+  if (level === 0) delete state[key]; else state[key] = level;
+  unsaved = true;
+  updateUnsavedIndicator();
+}
+function cycleLevel(date) {
+  const next = (getLevel(date) + 1) % 5;
+  setLevel(date, next);
+  return next;
+}
+
+// ---- Grid construction ----
+
+function buildYearData(year) {
+  const isLeap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+  const daysInYear = isLeap ? 366 : 365;
+  const firstDay = new Date(year, 0, 1).getDay();
+  const firstDayMon = (firstDay + 6) % 7;
+
+  const totalCells = firstDayMon + daysInYear;
+  const totalCols = Math.ceil(totalCells / 7);
+  const monthStarts = {};
+  const grid = [];
+  let lastMonth = -1;
+
+  for (let col = 0; col < totalCols; col++) {
+    const week = [];
+    for (let row = 0; row < 7; row++) {
+      const dayIndex = col * 7 + row - firstDayMon;
+      if (dayIndex >= 0 && dayIndex < daysInYear) {
+        const date = new Date(year, 0, 1 + dayIndex);
+        const month = date.getMonth();
+        if (month !== lastMonth) { monthStarts[month] = col; lastMonth = month; }
+        week.push({ date, month, dayOfMonth: date.getDate(), key: dateKey(date) });
+      } else {
+        week.push(null);
+      }
+    }
+    grid.push(week);
+  }
+  return { grid, totalCols, monthStarts, daysInYear };
+}
+
+// ---- Render ----
+
+let tooltipEl;
+
+function render() {
+  const section = document.getElementById('graphSection');
+  section.innerHTML = '';
+  const { grid, totalCols, monthStarts, daysInYear } = buildYearData(currentYear);
+
+  const wrapper = document.createElement('div');
+  wrapper.className = 'graph-wrapper';
+
+  const left = document.createElement('div');
+  left.className = 'graph-left';
+  DAY_NAMES.forEach(name => {
+    const span = document.createElement('span');
+    span.textContent = name;
+    left.appendChild(span);
+  });
+
+  const main = document.createElement('div');
+  main.className = 'graph-main';
+
+  const monthRow = document.createElement('div');
+  monthRow.className = 'month-labels';
+  monthRow.style.width = (totalCols * (getCellSize() + getGap()) - getGap()) + 'px';
+  const monthEntries = Object.entries(monthStarts).map(([m, col]) => [parseInt(m), col]).sort((a, b) => a[0] - b[0]);
+  for (let i = 0; i < monthEntries.length; i++) {
+    const [month, col] = monthEntries[i];
+    const label = document.createElement('span');
+    label.className = 'month-label';
+    label.textContent = MONTH_NAMES[month];
+    label.style.left = col * (getCellSize() + getGap()) + 'px';
+    monthRow.appendChild(label);
+  }
+
+  const gridEl = document.createElement('div');
+  gridEl.className = 'grid';
+  gridEl.style.gridTemplateColumns = `repeat(${totalCols}, ${getCellSize()}px)`;
+
+  const todayKey = dateKey(new Date());
+  let studiedDays = 0;
+
+  for (let col = 0; col < totalCols; col++) {
+    for (let row = 0; row < 7; row++) {
+      const entry = grid[col][row];
+      const cell = document.createElement('div');
+      if (entry) {
+        const level = getLevel(entry.date);
+        if (level > 0) studiedDays++;
+        cell.className = 'cell';
+        if (LEVELS[level].cls) cell.classList.add(LEVELS[level].cls);
+        if (entry.key === todayKey) cell.classList.add('today');
+        cell.dataset.date = entry.key;
+        cell.dataset.level = level;
+        cell.addEventListener('click', () => {
+          const newLevel = cycleLevel(entry.date);
+          cell.className = 'cell';
+          if (LEVELS[newLevel].cls) cell.classList.add(LEVELS[newLevel].cls);
+          if (entry.key === todayKey) cell.classList.add('today');
+          cell.dataset.level = newLevel;
+          updateStats();
+        });
+        cell.addEventListener('mouseenter', (e) => showTooltip(e, entry));
+        cell.addEventListener('mouseleave', hideTooltip);
+      } else {
+        cell.style.visibility = 'hidden';
+        cell.style.pointerEvents = 'none';
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  main.appendChild(monthRow);
+  main.appendChild(gridEl);
+  wrapper.appendChild(left);
+  wrapper.appendChild(main);
+  section.appendChild(wrapper);
+
+  document.querySelector('.total-days-count').textContent = studiedDays + ' / ' + daysInYear;
+  document.querySelectorAll('#yearDropdown li').forEach(li => {
+    li.classList.toggle('active', parseInt(li.textContent) === currentYear);
+  });
+  document.getElementById('yearDisplay').textContent = currentYear;
+  tooltipEl = document.getElementById('tooltip');
+}
+
+function updateStats() {
+  const { daysInYear } = buildYearData(currentYear);
+  let studiedDays = 0;
+  for (const key of Object.keys(state)) {
+    if (key.startsWith(currentYear + '-') && state[key] > 0) studiedDays++;
+  }
+  document.querySelector('.total-days-count').textContent = studiedDays + ' / ' + daysInYear;
+}
+function getCellSize() {
+  return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cell-size').trim());
+}
+function getGap() {
+  return parseInt(getComputedStyle(document.documentElement).getPropertyValue('--gap').trim());
+}
+
+// ---- Tooltip ----
+function showTooltip(e, entry) {
+  if (!tooltipEl) return;
+  const lvl = getLevel(entry.date);
+  const info = LEVELS[lvl];
+  const dateStr = `${entry.date.getFullYear()}-${String(entry.date.getMonth()+1).padStart(2,'0')}-${String(entry.date.getDate()).padStart(2,'0')}`;
+  tooltipEl.textContent = dateStr + (lvl > 0 ? ` · ${info.label} ${info.time}` : ' · 未学习');
+  tooltipEl.style.left = (e.clientX + 12) + 'px';
+  tooltipEl.style.top = (e.clientY - 28) + 'px';
+  tooltipEl.classList.add('show');
+}
+function hideTooltip() { if (tooltipEl) tooltipEl.classList.remove('show'); }
+
+// ---- Unsaved ----
+function updateUnsavedIndicator() {
+  document.getElementById('unsavedDot').classList.toggle('visible', unsaved);
+}
+
+// ---- Year switching ----
+function buildYearDropdown() {
+  const ul = document.getElementById('yearDropdown');
+  ul.innerHTML = '';
+  const y = new Date().getFullYear();
+  for (let i = y - 1; i <= y + 2; i++) {
+    const li = document.createElement('li');
+    li.textContent = i;
+    li.onclick = () => switchYear(i);
+    ul.appendChild(li);
+  }
+}
+function switchYear(year) {
+  if (year === currentYear) { closeYearDropdown(); return; }
+  saveCache();
+  currentYear = year;
+  loadState(year);
+  unsaved = false;
+  updateUnsavedIndicator();
+  closeYearDropdown();
+  render();
+}
+function toggleYearDropdown() {
+  const dd = document.getElementById('yearDropdown');
+  const btn = document.getElementById('yearSelectBtn');
+  dd.classList.toggle('show');
+  btn.classList.toggle('open');
+}
+function closeYearDropdown() {
+  document.getElementById('yearDropdown').classList.remove('show');
+  document.getElementById('yearSelectBtn').classList.remove('open');
+}
+document.addEventListener('click', (e) => {
+  const wrapper = document.getElementById('yearSelectWrapper');
+  if (wrapper && !wrapper.contains(e.target)) closeYearDropdown();
+});
+
+// ---- Toast ----
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ---- Init ----
+async function init() {
+  buildYearDropdown();
+  updateConnState();
+  let loaded = false;
+  if (getToken()) {
+    try { loaded = await fetchFromApi(); }
+    catch (e) { setStatus('GitHub 读取失败：' + e.message); }
+  }
+  if (!loaded) { try { loaded = await fetchFromRaw(); } catch (e) {} }
+  if (!loaded) { try { loaded = await fetchLocal(); } catch (e) {} }
+  if (!loaded) loadCache(); else saveCache();
+
+  if (getToken()) {
+    const r = detectRepo();
+    setStatus('已从 GitHub 读取数据' + (r ? '：' + r.owner + '/' + r.repo : ''));
+  } else if (loaded) {
+    setStatus('只读模式：点击「连接 GitHub」输入 Token 后即可保存');
+  } else {
+    setStatus('尚未找到数据文件，连接 Token 后点击「保存记录」即可在仓库中创建');
+  }
+  loadState(currentYear);
+  render();
+  updateUnsavedIndicator();
+}
+
+init();
+</script>
+
+</body>
+</html>
